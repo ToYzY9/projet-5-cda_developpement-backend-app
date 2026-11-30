@@ -31,13 +31,13 @@ jobs:
 
             - name: Security audit
               run: |
-                  composer audit\
+                  composer audit \
                   --no-dev \
-                  --abandoned="report"\
-                  --ignore-severity="low"\
-                  --ignore-severity="medium"\
-                  --format="json"\
-                  --no-ansi\
+                  --abandoned="report" \
+                  --ignore-severity="low" \
+                  --ignore-severity="medium" \
+                  --format="json" \
+                  --no-ansi \
                   > /tmp/security-audit.json
 
             - name: Upload security audit report
