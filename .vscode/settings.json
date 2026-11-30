@@ -1,0 +1,36 @@
+{
+    "explorer.compactFolders": false,
+    // Override default formatter to the ESLint one
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    // Formatting using Prettier for JavaScript, overrides VSCode default.
+    "[javascript]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[html]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "editor.formatOnPaste": true,
+    "editor.formatOnSave": true,
+    "editor.formatOnType": true,
+    "editor.wordWrap": "on",
+    "editor.fontSize": 14,
+    "editor.tabSize": 2,
+    "emmet.syntaxProfiles": {
+        "javascript": "jsx"
+    },
+    "emmet.includeLanguages": {
+        "javascript": "javascriptreact"
+    },
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": "always"
+    },
+    "eslint.validate": [
+        "javascript",
+        "javascriptreact",
+        "typescript",
+        "typescriptreact"
+    ],
+    "prettier.requireConfig": true,
+    "window.zoomLevel": 0
+    // "files.autoSave": "afterDelay",
+}
