@@ -6,6 +6,7 @@ use App\Repository\ValidationRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ValidationRepository::class)]
+#[ORM\Table(name: 'validations')]
 class Validation
 {
     #[ORM\Id]
@@ -13,53 +14,54 @@ class Validation
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\OneToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private Absence $absence;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private User $validator;
+
     #[ORM\Column]
-    private ?bool $decision = null;
+    private bool $decision;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $comment = null;
+    private ?string $comment;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $validatedAt = null;
+    private \DateTimeImmutable $validatedAt;
+
+    public function __construct(Absence $absence, User $validator, bool $decision, ?string $comment = null)
+    {
+        $this->absence = $absence;
+        $this->validator = $validator;
+        $this->decision = $decision;
+        $this->comment = $comment;
+        $this->validatedAt = new \DateTimeImmutable();
+    }
 
     public function getId(): ?int
     {
         return $this->id;
     }
-
-    public function isDecision(): ?bool
+    public function getAbsence(): Absence
+    {
+        return $this->absence;
+    }
+    public function getValidator(): User
+    {
+        return $this->validator;
+    }
+    public function getDecision(): bool
     {
         return $this->decision;
     }
-
-    public function setDecision(bool $decision): static
-    {
-        $this->decision = $decision;
-
-        return $this;
-    }
-
     public function getComment(): ?string
     {
         return $this->comment;
     }
-
-    public function setComment(?string $comment): static
-    {
-        $this->comment = $comment;
-
-        return $this;
-    }
-
-    public function getValidatedAt(): ?\DateTimeImmutable
+    public function getValidatedAt(): \DateTimeImmutable
     {
         return $this->validatedAt;
-    }
-
-    public function setValidatedAt(\DateTimeImmutable $validatedAt): static
-    {
-        $this->validatedAt = $validatedAt;
-
-        return $this;
     }
 }

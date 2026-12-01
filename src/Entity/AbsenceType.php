@@ -1,11 +1,11 @@
 <?php
-
 namespace App\Entity;
 
 use App\Repository\AbsenceTypeRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: AbsenceTypeRepository::class)]
+#[ORM\Table(name: 'absence_types')]
 class AbsenceType
 {
     #[ORM\Id]
@@ -13,68 +13,52 @@ class AbsenceType
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 50)]
-    private ?string $label = null;
+    #[ORM\Column(length: 50, unique: true)]
+    private string $label;
 
     #[ORM\Column(length: 255)]
-    private ?string $description = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?bool $isActive = null;
+    private string $description;
 
     #[ORM\Column]
-    private ?bool $deductsBalance = null;
+    private bool $deductsBalance;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+    #[ORM\Column]
+    private bool $isActive = true;
 
-    public function getLabel(): ?string
-    {
-        return $this->label;
-    }
-
-    public function setLabel(string $label): static
+    public function __construct(string $label, string $description, bool $deductsBalance)
     {
         $this->label = $label;
-
-        return $this;
-    }
-
-    public function getDescription(): ?string
-    {
-        return $this->description;
-    }
-
-    public function setDescription(string $description): static
-    {
         $this->description = $description;
-
-        return $this;
-    }
-
-    public function isActive(): ?bool
-    {
-        return $this->isActive;
-    }
-
-    public function setIsActive(?bool $isActive): static
-    {
-        $this->isActive = $isActive;
-
-        return $this;
-    }
-
-    public function isDeductsBalance(): ?bool
-    {
-        return $this->deductsBalance;
-    }
-
-    public function setDeductsBalance(bool $deductsBalance): static
-    {
         $this->deductsBalance = $deductsBalance;
-
-        return $this;
     }
+
+    public function getId(): ?int { 
+        return $this->id; 
+        }
+
+    public function getLabel(): string { 
+        return $this->label; 
+        }
+    public function setLabel(string $label): void { 
+        $this->label = $label; 
+        }
+
+    public function getDescription(): string { 
+        return $this->description; 
+        }
+    public function setDescription(string $description): void { $this->description = $description; 
+    }
+
+    public function deductsBalance(): bool { 
+        return $this->deductsBalance; 
+        }
+    public function setDeductsBalance(bool $deductsBalance): void { $this->deductsBalance = $deductsBalance; 
+        }
+
+    public function isActive(): bool { 
+        return $this->isActive; 
+        }
+    public function setIsActive(bool $isActive): void { 
+        $this->isActive = $isActive; 
+        }
 }
