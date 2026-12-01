@@ -45,7 +45,6 @@ CREATE TABLE absence_type (
     description VARCHAR(255) NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     deducts_balance BOOLEAN NOT NULL DEFAULT TRUE,
-    id_balance INT NOT NULL,
     CONSTRAINT fk_absence_type_balance FOREIGN KEY (id_balance) REFERENCES balance(id_balance)
 );
 
@@ -58,7 +57,6 @@ CREATE TABLE absence (
     status VARCHAR(50) NOT NULL DEFAULT 'EN_ATTENTE',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     working_days INT NOT NULL,
-    is_locked BOOLEAN NOT NULL DEFAULT FALSE,
     id_user INT NOT NULL,
     id_absence_type INT NOT NULL,
     CONSTRAINT fk_absence_user FOREIGN KEY (id_user) REFERENCES user(id_user) ON DELETE CASCADE,
