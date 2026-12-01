@@ -1,0 +1,34 @@
+name: Tests unitaires PHP
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    UnitTests:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Récupérer le dépot
+              uses: actions/checkout@v6
+
+            - name: Configurer PHP et Composer
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: 8.5
+                  tools: composer:v2
+                  extensions: ctype, iconv, dom, mbstring, tokenizer, xml, xmlwriter
+                  coverage: none
+
+            - name: Installer les dépendances
+              run: composer install --no-interaction --prefer-dist --no-scripts
+
+            - name: Vérifier les prérequis PHP
+              run: composer check-plateform-reqs
+
+            - name: Exécuter les tests unitaires
+              run: php bin/phpunit tests/Unit
