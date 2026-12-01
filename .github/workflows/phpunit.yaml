@@ -1,16 +1,14 @@
 name: Tests unitaires PHP
-
 on:
     push:
-        branches: [main]
+        branches: [dev]
     pull_request:
         branches: [main]
-
 permissions:
     contents: read
-
 jobs:
     UnitTests:
+        name: Tests unitaires PHP
         runs-on: ubuntu-latest
         steps:
             - name: Récupérer le dépot
@@ -28,7 +26,7 @@ jobs:
               run: composer install --no-interaction --prefer-dist --no-scripts
 
             - name: Vérifier les prérequis PHP
-              run: composer check-plateform-reqs
+              run: composer check-platform-reqs
 
             - name: Exécuter les tests unitaires
               run: php bin/phpunit tests/Unit
