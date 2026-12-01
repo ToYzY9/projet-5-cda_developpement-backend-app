@@ -31,6 +31,9 @@
         "typescriptreact"
     ],
     "prettier.requireConfig": true,
-    "window.zoomLevel": 0
+    "window.zoomLevel": 0,
+    "[php]": {
+        "editor.defaultFormatter": "bmewburn.vscode-intelephense-client"
+    }
     // "files.autoSave": "afterDelay",
 }
