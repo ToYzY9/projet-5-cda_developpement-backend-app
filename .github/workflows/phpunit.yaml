@@ -1,7 +1,7 @@
 name: Tests unitaires PHP
 on:
   push
-    branches: [dev]
+    branches: [main]
   pull_request
     branches: [main]
 
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-    phpunit:
+    UnitTests:
       run-on: ubuntu-latest
       steps:
         - name: Récupérer le dépot
