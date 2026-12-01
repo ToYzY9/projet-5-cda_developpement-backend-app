@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\ValidationRepository;
 use Doctrine\ORM\Mapping as ORM;
+use App\Entity\Absence;
 
 #[ORM\Entity(repositoryClass: ValidationRepository::class)]
 #[ORM\Table(name: 'validations')]
