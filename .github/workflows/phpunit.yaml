@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-    unitTests:
+    phpunit:
       run-on: ubuntu-latest
       steps:
         - name: Récupérer le dépot
