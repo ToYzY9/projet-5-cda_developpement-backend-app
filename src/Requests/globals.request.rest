@@ -1,0 +1,10 @@
+### AddNewUser
+POST http://127.0.0.1:8000/api/users
+Content-Type: application/json
+
+{
+    "email": "user4@example.com",
+    "plainPassword": "123456",
+    "firstname": "users4",
+    "lastname": "example4"
+}
