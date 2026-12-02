@@ -6,6 +6,7 @@ use App\Enum\AbsenceStatus;
 use App\Repository\AbsenceRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: AbsenceRepository::class)]
 #[ORM\Table(name: 'absences')]
@@ -18,28 +19,36 @@ class Absence
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['absence:read', 'user:read'])]
     private User $user;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['absence:read'])]
     private AbsenceType $absenceType;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Groups(['absence:read'])]
     private \DateTimeImmutable $startDate;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Groups(['absence:read'])]
     private \DateTimeImmutable $endDate;
 
     #[ORM\Column]
+    #[Groups(['absence:read'])]
     private int $workingDays = 0;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['absence:read'])]
     private ?string $comment;
 
     #[ORM\Column(length: 20, enumType: AbsenceStatus::class)]
+    #[Groups(['absence:read'])]
     private AbsenceStatus $status;
 
     #[ORM\Column]
+    #[Groups(['absence:read'])]
     private \DateTimeImmutable $createdAt;
 
     #[ORM\Column(nullable: true)]
