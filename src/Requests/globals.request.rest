@@ -8,3 +8,9 @@ Content-Type: application/json
     "firstname": "users4",
     "lastname": "example4"
 }
+
+### findAllUsers
+GET http://127.0.0.1:8000/api/users
+
+### findOneUserById
+GET http://127.0.0.1:8000/api/users/1
