@@ -15,7 +15,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Faker\Factory;
 use Faker;
 
-
 class AppFixtures extends Fixture
 {
   private const PASSWORD = 'password';
@@ -38,7 +37,7 @@ class AppFixtures extends Fixture
     }
 
     // Types d'absence
-    $paidBalance= new AbsenceType('Congés payés', 'Congés payés annuels', true);
+    $paidBalance = new AbsenceType('Congés payés', 'Congés payés annuels', true);
     $rtt = new AbsenceType('RTT', 'Réduction du temps de travail', true);
     $sickBalance = new AbsenceType('Maladie', 'Arrêt maladie justifié', false);
 
