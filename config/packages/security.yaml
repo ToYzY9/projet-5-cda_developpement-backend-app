@@ -35,6 +35,9 @@ security:
             custom_authenticator: App\Security\Authenticator
             logout:
                 path: app_logout
+    role_hierarchy:
+        ROLE_MANAGER: ROLE_EMPLOYEE
+        ROLE_HR: ROLE_EMPLOYEE
 
     access_control:
         - { path: ^/api/login_check$, methods: [POST], roles: PUBLIC_ACCESS }
