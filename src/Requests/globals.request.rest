@@ -1,0 +1,33 @@
+### AddNewUser
+POST http://127.0.0.1:8000/api/users
+Content-Type: application/json
+
+{
+    "email": "user21@example.com",
+    "plainPassword": "213456",
+    "firstname": "users21",
+    "lastname": "example21",
+    "roles": ["ROLE_EMPLOYEE"],
+    "manager": "/api/users/7"
+
+}
+
+### findAllUsers
+GET http://127.0.0.1:8000/api/users
+
+###
+GET http://127.0.0.1:8000/api/login
+
+### findOneUserById
+GET http://127.0.0.1:8000/api/users/1
+
+
+### CheckTokenByUserAuth
+POST http://127.0.0.1:8000/api/login_check
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "admin@test.fr",
+    "password": "password"
+}
