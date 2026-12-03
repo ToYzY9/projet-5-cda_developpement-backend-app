@@ -59,4 +59,19 @@ class AbsenceService
 
     return $absence;
   }
+
+  /**
+   * @return Absence[]
+   */
+  public function listAllForUser(User $user): array
+  {
+    return $this->entityManager
+      ->createQuery(
+        'SELECT a FROM App\Entity\Absence a
+             WHERE a.user = :user
+             ORDER BY a.id DESC'
+      )
+      ->setParameter('user', $user)
+      ->getResult();
+  }
 }

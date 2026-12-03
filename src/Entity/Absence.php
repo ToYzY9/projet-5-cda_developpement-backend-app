@@ -4,6 +4,10 @@ namespace App\Entity;
 
 use App\Enum\AbsenceStatus;
 use App\Repository\AbsenceRepository;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use App\State\ListAllMyAbsencesProvider;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -11,6 +15,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ApiResource(
     operations: [
         new GetCollection(
+            uriTemplate: '/absences/me',
+            provider: ListAllMyAbsencesProvider::class,
             security: "is_granted('ROLE_USER')",
             normalizationContext: ['groups' => ['absence:read', 'user:read']]
         ),
