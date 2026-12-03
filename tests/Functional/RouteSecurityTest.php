@@ -10,7 +10,7 @@ class RouteSecurityTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('POST', '/api/absence-types');
+        $client->request('POST', '/api/absence_types');
 
         self::assertResponseStatusCodeSame(401);
     }

@@ -3,11 +3,11 @@ POST http://127.0.0.1:8000/api/users
 Content-Type: application/json
 
 {
-    "email": "user21@example.com",
+    "email": "hr@example.com",
     "plainPassword": "213456",
-    "firstname": "users21",
-    "lastname": "example21",
-    "roles": ["ROLE_EMPLOYEE"],
+    "firstname": "human",
+    "lastname": "ressources",
+    "roles": ["ROLE_HR"],
     "manager": "/api/users/7"
 
 }
@@ -28,23 +28,57 @@ Accept: application/json
 Content-Type: application/json
 
 {
-    "email": "admin@test.fr",
-    "password": "password"
+    "email": "paul@gmail.com",
+    "password": "POIUnbvc123@"
 }
-
-### CheckTokenByUserAuth
-### Connexion salarié
-# @name loginEmployee
-POST http://127.0.0.1:8000/api/login_check
+### addNewAbsenceType (toutes les routes absence_types : token RH ou admin uniquement)
+@token = eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE3OTYzMDQ0MzcsImV4cCI6MTc5NjMwODAzNywicm9sZXMiOlsiUk9MRV9IUiIsIlJPTEVfVVNFUiJdLCJ1c2VybmFtZSI6InBhdWxAZ21haWwuY29tIn0.Tj0WUvA2q70QAUuUvnjvcCjZH0wQq8sb_jEkwygpzv3RIbMWEdXEuWicWff7zcAbwuUX5gD5fc2Qp6WhYI79W-N-tU8EvRv6E1rgaZz1AMEhbGYuZ97h9SSYOLY4RC3yXxt0qWj-7LiwXo1Du0HJ6PhCKULz53k6dEctJTstle8NcX0TXMSPvVgfWBK-eS3HMcPjv6ITaoR5dXzmxQDoh0dFSS9qJLKk3yiNPteyFKJHLSQWveU7DOFAds7RjlAHlAIwv9Vup5wXDkRfkUn0OxNOBmkbuZvdCtuY0h8I7NI-iJGNTaSKyxL4XYJe5pLoOhmXOKI7N4I71aZV3QwIIFdJhtX4Ti1HK0NSz1z-tJSOFXkUKvAleWQmvaf5DUqL3mOjPXITbgKyGCXUpQfNUvHZEu6ctyiJtv-m050bbkI2WZkFob6GXBIUi8rKVN-fBVQhP9RNhruklBe_Cx4ex5NPO1AudHVlnkwNud69nC0Ez3tUPtQjpd1uVU2we26pisgF_Hy2PXyWaZg0YgmfWX4QqLnfeXo6lpZKy0VZrU8ZaO8313g_lESSF3aQkIhuJEl9jxzzI9eFAqfEf9tloxKbCssoo3eG7Bf8-CT4Ir8eDgh3wPsIyHCO63eWEX73v7xTFEUgKUOVJvntKFQ6dLIXQ7209j4Als9OblZRNxE
+POST http://127.0.0.1:8000/api/absence_types
 Accept: application/json
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-    "email": "salarie1@test.fr",
-    "password": "password"
+    "label": "paternité",
+    "description": "Congés paternité",
+    "deductsBalance": false,
+    "isActive": true
 }
 
-### findAllMyAbsences
-GET http://127.0.0.1:8000/api/absences/me
-Authorization: Bearer {{loginEmployee.response.body.token}}
-Accept: application/ld+json
+### findAllAbsenceTypes (filtre optionnel : ?isActive=true)
+GET http://127.0.0.1:8000/api/absence_types?isActive=true
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### findOneAbsenceType
+GET http://127.0.0.1:8000/api/absence_types/1
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### updateAbsenceType (PUT : tous les champs, RH ou admin)
+PUT http://127.0.0.1:8000/api/absence_types/6
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "label": "RTT b",
+    "description": "Congés paternité modifié",
+    "deductsBalance": true,
+    "isActive": true
+}
+
+### patchAbsenceType (PATCH : champs partiels, RH ou admin)
+PATCH http://127.0.0.1:8000/api/absence_types/1
+Accept: application/json
+Content-Type: application/merge-patch+json
+Authorization: Bearer {{token}}
+
+{
+    "isActive": true
+}
+
+### deleteAbsenceType (RH ou admin ; 409 si le type est déjà utilisé)
+DELETE http://127.0.0.1:8000/api/absence_types/5
+Accept: application/json
+Authorization: Bearer {{token}}
