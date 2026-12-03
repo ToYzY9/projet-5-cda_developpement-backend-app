@@ -8,6 +8,18 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
+#[ApiResource(
+    operations: [
+        new GetCollection(
+            security: "is_granted('ROLE_USER')",
+            normalizationContext: ['groups' => ['absence:read', 'user:read']]
+        ),
+        new Get(
+            security: "is_granted('ROLE_HR') or object.getUser()==user",
+            normalizationContext: ['groups' => ['absence:read', 'user:read']]
+        )
+    ]
+)]
 #[ORM\Entity(repositoryClass: AbsenceRepository::class)]
 #[ORM\Table(name: 'absences')]
 class Absence
