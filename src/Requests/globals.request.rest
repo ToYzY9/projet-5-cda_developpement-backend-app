@@ -39,7 +39,7 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "label": "paternité",
+    "label": "MATERNI2",
     "description": "Congés paternité",
     "deductsBalance": false,
     "isActive": true
@@ -56,13 +56,13 @@ Accept: application/json
 Authorization: Bearer {{token}}
 
 ### updateAbsenceType (PUT : tous les champs, RH ou admin)
-PUT http://127.0.0.1:8000/api/absence_types/6
+PUT http://127.0.0.1:8000/api/absence_types/7
 Accept: application/json
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "label": "RTT b",
+    "label": "RTT 4",
     "description": "Congés paternité modifié",
     "deductsBalance": true,
     "isActive": true
@@ -79,6 +79,6 @@ Authorization: Bearer {{token}}
 }
 
 ### deleteAbsenceType (RH ou admin ; 409 si le type est déjà utilisé)
-DELETE http://127.0.0.1:8000/api/absence_types/5
+DELETE http://127.0.0.1:8000/api/absence_types/7
 Accept: application/json
 Authorization: Bearer {{token}}
