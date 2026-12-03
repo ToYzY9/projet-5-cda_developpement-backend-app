@@ -82,3 +82,63 @@ Authorization: Bearer {{token}}
 DELETE http://127.0.0.1:8000/api/absence_types/7
 Accept: application/json
 Authorization: Bearer {{token}}
+
+### Connexion salarié (fixtures : salarie1@test.fr / password)
+# @name loginEmployee
+POST http://127.0.0.1:8000/api/login_check
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "salarie1@test.fr",
+    "password": "password"
+}
+
+### addNewAbsence (employé, manager ou RH ; l'admin est refusé en 403) -> 201
+POST http://127.0.0.1:8000/api/absences
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{loginEmployee.response.body.token}}
+
+{
+    "absenceTypeId": 1,
+    "startDate": "2027-06-07",
+    "endDate": "2027-06-11",
+    "comment": "Vacances"
+}
+
+### addNewAbsence sans commentaire (comment est optionnel) -> 201
+POST http://127.0.0.1:8000/api/absences
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{loginEmployee.response.body.token}}
+
+{
+    "absenceTypeId": 1,
+    "startDate": "2027-07-05",
+    "endDate": "2027-07-05"
+}
+
+### addNewAbsence chevauchement (période déjà demandée ci-dessus) -> 409
+POST http://127.0.0.1:8000/api/absences
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{loginEmployee.response.body.token}}
+
+{
+    "absenceTypeId": 1,
+    "startDate": "2027-06-09",
+    "endDate": "2027-06-10"
+}
+
+### addNewAbsence date de début passée -> 422
+POST http://127.0.0.1:8000/api/absences
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{loginEmployee.response.body.token}}
+
+{
+    "absenceTypeId": 1,
+    "startDate": "2020-01-06",
+    "endDate": "2020-01-10"
+}
