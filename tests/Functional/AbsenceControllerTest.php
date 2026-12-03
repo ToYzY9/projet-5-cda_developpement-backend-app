@@ -4,6 +4,8 @@
 namespace App\Tests\Functional;
 
 use App\Entity\User;
+use App\Entity\Absence;
+use App\Repository\AbsenceRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
@@ -17,6 +19,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  * Fixtures utilisées :
  *   - salarie1@test.fr a une absence PENDING du 15/02/2027 au 19/02/2027
  *   - salarie1@test.fr a une absence REJECTED du 05/04/2027 au 09/04/2027
+ *   - salarie2@test.fr a une absence APPROVED du 01/03/2027 au 02/03/2027
  *   - type d'absence id 1 = Congés payés (actif)
  */
 class AbsenceControllerTest extends WebTestCase
@@ -181,13 +184,64 @@ class AbsenceControllerTest extends WebTestCase
     self::assertResponseStatusCodeSame(401);
   }
 
+  public function testEmployeeListsOnlyOwnAbsences(): void
+  {
+    $userRepository = static::getContainer()->get(UserRepository::class);
+    $absenceRepository = static::getContainer()->get(AbsenceRepository::class);
+
+    $employeeA = $userRepository->findOneBy(['email' => 'salarie1@test.fr']);
+    $employeeB = $userRepository->findOneBy(['email' => 'salarie2@test.fr']);
+
+    self::assertInstanceOf(User::class, $employeeA);
+    self::assertInstanceOf(User::class, $employeeB);
+
+    $employeeAAbsences = $absenceRepository->findBy(['user' => $employeeA]);
+    $employeeBAbsences = $absenceRepository->findBy(['user' => $employeeB]);
+    self::assertNotEmpty($employeeAAbsences);
+    self::assertNotEmpty($employeeBAbsences);
+
+    $this->client->request('GET', '/api/absences/me', [], [], [
+      'HTTP_AUTHORIZATION' => 'Bearer ' . $this->createToken('salarie1@test.fr'),
+      'HTTP_ACCEPT' => 'application/ld+json',
+    ]);
+
+    self::assertResponseIsSuccessful();
+    $data = $this->responseData();
+    self::assertArrayHasKey('member', $data);
+    $members = $data['member'];
+
+    self::assertCount(count($employeeAAbsences), $members);
+    foreach ($members as $absence) {
+      self::assertSame('salarie1@test.fr', $absence['user']['email']);
+    }
+  }
+
+  public function testEmployeeCannotViewAnotherEmployeesAbsence(): void
+  {
+    $employeeB = static::getContainer()->get(UserRepository::class)
+      ->findOneBy(['email' => 'salarie2@test.fr']);
+    self::assertInstanceOf(User::class, $employeeB);
+
+    $absenceB = static::getContainer()->get(AbsenceRepository::class)
+      ->findOneBy(['user' => $employeeB]);
+    self::assertInstanceOf(Absence::class, $absenceB);
+    self::assertNotNull($absenceB->getId());
+
+    $this->client->request('GET', '/api/absences/' . $absenceB->getId(), [], [], [
+      'HTTP_AUTHORIZATION' => 'Bearer ' . $this->createToken('salarie1@test.fr'),
+      'HTTP_ACCEPT' => 'application/ld+json',
+    ]);
+
+    self::assertContains($this->client->getResponse()->getStatusCode(), [403, 404]);
+  }
+
   /** Envoie POST /api/absences, connecté avec un JWT si un email est donné */
   private function postAbsence(?string $email, array $payload): void
   {
     $headers = ['CONTENT_TYPE' => 'application/json'];
 
     if ($email !== null) {
-      $headers['HTTP_AUTHORIZATION'] = 'Bearer '.$this->createToken($email);
+      $headers['HTTP_AUTHORIZATION'] = 'Bearer ' . $this->createToken($email);
     }
 
     $this->client->request('POST', '/api/absences', [], [], $headers, json_encode($payload));
