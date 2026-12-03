@@ -201,14 +201,14 @@ class AbsenceControllerTest extends WebTestCase
     self::assertNotEmpty($employeeBAbsences);
 
     $this->client->request('GET', '/api/absences/me', [], [], [
-      'HTTP_AUTHORIZATION' => 'Bearer '.$this->createToken('salarie1@test.fr'),
+      'HTTP_AUTHORIZATION' => 'Bearer ' . $this->createToken('salarie1@test.fr'),
       'HTTP_ACCEPT' => 'application/ld+json',
     ]);
 
     self::assertResponseIsSuccessful();
     $data = $this->responseData();
-    self::assertArrayHasKey('hydra:member', $data);
-    $members = $data['hydra:member'];
+    self::assertArrayHasKey('member', $data);
+    $members = $data['member'];
 
     self::assertCount(count($employeeAAbsences), $members);
     foreach ($members as $absence) {
@@ -227,8 +227,8 @@ class AbsenceControllerTest extends WebTestCase
     self::assertInstanceOf(Absence::class, $absenceB);
     self::assertNotNull($absenceB->getId());
 
-    $this->client->request('GET', '/api/absences/'.$absenceB->getId(), [], [], [
-      'HTTP_AUTHORIZATION' => 'Bearer '.$this->createToken('salarie1@test.fr'),
+    $this->client->request('GET', '/api/absences/' . $absenceB->getId(), [], [], [
+      'HTTP_AUTHORIZATION' => 'Bearer ' . $this->createToken('salarie1@test.fr'),
       'HTTP_ACCEPT' => 'application/ld+json',
     ]);
 
@@ -241,7 +241,7 @@ class AbsenceControllerTest extends WebTestCase
     $headers = ['CONTENT_TYPE' => 'application/json'];
 
     if ($email !== null) {
-      $headers['HTTP_AUTHORIZATION'] = 'Bearer '.$this->createToken($email);
+      $headers['HTTP_AUTHORIZATION'] = 'Bearer ' . $this->createToken($email);
     }
 
     $this->client->request('POST', '/api/absences', [], [], $headers, json_encode($payload));
