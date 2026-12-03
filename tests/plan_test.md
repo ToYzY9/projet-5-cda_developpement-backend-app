@@ -396,14 +396,14 @@ Tenter d'ouvrir la page Gestion des comptes.
 [Statut] : non exécuté
 
 DRT-02 Un salarié ne voit que ses propres demandes  
-[Objectif] : Vérifier qu'un salarié n'accède pas aux demandes des autres.  
-[Préparation] : Salarié A connecté. Les salariés A et B ont chacun au moins une demande. Départ : page Mes demandes.  
-[Données-utilisées] : Demandes de test de salarie.a@example.test et salarie.b@example.test.  
-[Actions] :  
-Consulter la liste des demandes.  
+[Objectif] : Vérifier qu'un salarié n'accède pas aux demandes des autres.
+[Préparation] : Salarié A connecté. Les salariés A et B ont chacun au moins une demande. Départ : page Mes demandes.
+[Données-utilisées] : Demandes de test de salarie.a@example.test et salarie.b@example.test.
+[Actions] :
+Consulter la liste des demandes.
 Appeler directement l'API avec l'identifiant d'une demande du salarié B.  
-[Résultat-attendu] : La liste ne contient que les demandes du salarié A. L'accès à la demande du salarié B est refusé (code 403 ou 404).  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-attendu] : La liste ne contient que les demandes du salarié A. L'accès à la demande du salarié B est refusé (code 403 ou 404).
+[Résultat-obtenu] : [À compléter après le test]
 [Statut] : non exécuté
 
 DRT-04 Un manager ne voit que les demandes de son équipe  

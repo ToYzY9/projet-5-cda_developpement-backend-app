@@ -24,3 +24,20 @@ Content-Type: application/json
     "username": "admin@test.fr",
     "password": "password"
 }
+
+### CheckTokenByUserAuth
+### Connexion salarié
+# @name loginEmployee
+POST http://127.0.0.1:8000/api/login_check
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "salarie1@test.fr",
+    "password": "password"
+}
+
+### findAllMyAbsences
+GET http://127.0.0.1:8000/api/absences/me
+Authorization: Bearer {{loginEmployee.response.body.token}}
+Accept: application/ld+json
