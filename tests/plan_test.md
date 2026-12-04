@@ -74,6 +74,16 @@ Plan de tests
 | SOL-10 | Annulation d'une demande | Annuler une demande APPROVED recrédite les jours         |
 | CAL-03 | Calendrier               | Les RH voient toutes les équipes                         |
 
+Synthèse de l'exécution (3 passages le 2026-12-04, PHP 8.5.12, PHPUnit 13.4.8, commande : php bin/phpunit --testdox ; résultats identiques aux trois passages : 56 tests, 10 réussis, 44 erreurs, 2 échecs)
+
+- Tests PHPUnit exécutés : 56 — réussis : 10 — en erreur : 44 — en échec : 2.
+- Réussis (sans base de données) : WorkingDaysCalculatorTest (3), AbsenceServiceTest (4), StringTest (2), StupidTest (1).
+- Cause principale des erreurs : la base de test (.env.test : MySQL 127.0.0.1:3306, base absences_tp_test) est inaccessible. Au 1er passage le serveur MySQL était éteint (connexion refusée). Aux 2e et 3e passages un MySQL XAMPP tourne sur le port 3306, mais il refuse le compte de .env.test (« Access denied for user 'root' ») : les identifiants ne correspondent pas à ce serveur. La base attendue est probablement celle de compose.yaml (Docker, non démarré). Rien n'a été modifié dans le projet.
+- Effet en cascade : dès qu'un test fonctionnel échoue dans setUp, les suivants de la même classe échouent avec « Booting the kernel before calling createClient() is not supported ».
+- 2 échecs réels dans RouteSecurityTest (indépendants de la base) : HTTP 415 au lieu de 401 pour une écriture sans jeton ; HTTP 500 car le template security/login.html.twig est introuvable.
+- Les cas du plan sans test automatisé dans tests/ restent « non exécuté ». Les cas couverts par un test fonctionnel sont « Bloqué » tant que la base de test n'est pas disponible.
+- Statuts : Réussi 0 — Échoué 1 (AUTH-05) — Bloqué 13 — Non exécuté (aucun test automatisé) : tous les autres cas.
+
 2 Décrire chaque cas
 Copiez la fiche ci-dessous neuf fois, une fois par cas. Reprenez son identifiant dans le titre du test Cypress correspondant.
 
@@ -103,8 +113,8 @@ Ouvrir le formulaire de création d'un compte.
 Saisir l'email et le mot de passe, puis sélectionner le rôle salarié.  
 Valider le formulaire.  
 [Résultat-attendu] : Le compte est créé (code 201), un message de confirmation s'affiche et le compte apparaît dans la liste avec le seul rôle salarié.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Test lié : UserAccountCreationTest::testAdminCanCreateAccount. Test fonctionnel non exécutable : connexion à la base de test impossible (MySQL 127.0.0.1:3306 injoignable au 1er passage, puis « Access denied for user 'root' » après démarrage du MySQL XAMPP local). Aucune assertion n'a pu être évaluée. Les tests suivants de la même classe ont aussi échoué en cascade (LogicException : kernel déjà démarré).  
+[Statut] : Bloqué
 
 USR-02 Création d'un compte avec deux rôles  
 [Objectif] : Vérifier qu'un compte ne peut pas être créé avec deux rôles.  
@@ -114,7 +124,7 @@ USR-02 Création d'un compte avec deux rôles
 Envoyer à l'API une demande de création de compte contenant les deux rôles.  
 Recharger la liste des comptes.  
 [Résultat-attendu] : La création est refusée (code 422) avec un message indiquant qu'un seul rôle est autorisé. Aucun compte n'est créé.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 USR-03 Création d'un compte avec un rôle inconnu  
@@ -125,8 +135,8 @@ USR-03 Création d'un compte avec un rôle inconnu
 Envoyer à l'API une demande de création de compte avec le rôle inconnu.  
 Recharger la liste des comptes.  
 [Résultat-attendu] : La création est refusée (code 422) avec un message signalant un rôle invalide. Aucun compte n'est créé.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Test lié : UserAccountCreationTest::testUnknownRoleReturns422. Test fonctionnel non exécutable : connexion à la base de test impossible (MySQL 127.0.0.1:3306 injoignable au 1er passage, puis « Access denied for user 'root' » après démarrage du MySQL XAMPP local). Aucune assertion n'a pu être évaluée. Les tests suivants de la même classe ont aussi échoué en cascade (LogicException : kernel déjà démarré).  
+[Statut] : Bloqué
 
 USR-04 Création d'un compte sans email  
 [Objectif] : Vérifier que l'email est obligatoire.  
@@ -137,7 +147,7 @@ Ouvrir le formulaire de création d'un compte.
 Laisser le champ email vide et remplir les autres champs.  
 Valider le formulaire.  
 [Résultat-attendu] : La création est refusée et un message indique que l'email est obligatoire. Aucun compte n'est créé.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 USR-05 Création d'un compte avec un email mal formé  
@@ -149,7 +159,7 @@ Ouvrir le formulaire de création d'un compte.
 Saisir l'email mal formé et remplir les autres champs.  
 Valider le formulaire.  
 [Résultat-attendu] : La création est refusée et un message indique que l'email est invalide. Aucun compte n'est créé.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 USR-06 Création d'un compte avec un email déjà utilisé  
@@ -161,8 +171,8 @@ Ouvrir le formulaire de création d'un compte.
 Saisir l'email déjà utilisé et remplir les autres champs.  
 Valider le formulaire.  
 [Résultat-attendu] : La création est refusée (code 422) avec un message indiquant que l'email est déjà utilisé. Un seul compte porte cet email.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Test lié : UserAccountCreationTest::testDuplicateEmailReturns422. Test fonctionnel non exécutable : connexion à la base de test impossible (MySQL 127.0.0.1:3306 injoignable au 1er passage, puis « Access denied for user 'root' » après démarrage du MySQL XAMPP local). Aucune assertion n'a pu être évaluée. Les tests suivants de la même classe ont aussi échoué en cascade (LogicException : kernel déjà démarré).  
+[Statut] : Bloqué
 
 USR-07 Le mot de passe est enregistré haché  
 [Objectif] : Vérifier que le mot de passe n'est jamais stocké en clair.  
@@ -173,8 +183,8 @@ Créer le compte avec ces valeurs.
 Lire la ligne correspondante dans la table des utilisateurs.  
 Se connecter avec le nouveau compte.  
 [Résultat-attendu] : La valeur enregistrée est un hachage différent de Test!Conges2026, et la connexion avec ce mot de passe réussit.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Test lié : UserAccountCreationTest::testPasswordIsHashedInDatabase. Test fonctionnel non exécutable : connexion à la base de test impossible (MySQL 127.0.0.1:3306 injoignable au 1er passage, puis « Access denied for user 'root' » après démarrage du MySQL XAMPP local). Aucune assertion n'a pu être évaluée. Les tests suivants de la même classe ont aussi échoué en cascade (LogicException : kernel déjà démarré).  
+[Statut] : Bloqué
 
 USR-08 Le mot de passe n'est jamais renvoyé par l'API  
 [Objectif] : Vérifier qu'aucune réponse de l'API n'expose le mot de passe ou son hachage.  
@@ -185,8 +195,8 @@ Créer le compte et intercepter la réponse de l'API.
 Consulter la liste des comptes puis le détail du compte créé, en interceptant les réponses.  
 Modifier le compte et intercepter la réponse.  
 [Résultat-attendu] : Aucune réponse ne contient de champ mot de passe, ni le mot de passe en clair, ni son hachage.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Test lié : UserAccountCreationTest::testResponseNeverExposesThePassword. Test fonctionnel non exécutable : connexion à la base de test impossible (MySQL 127.0.0.1:3306 injoignable au 1er passage, puis « Access denied for user 'root' » après démarrage du MySQL XAMPP local). Aucune assertion n'a pu être évaluée. Les tests suivants de la même classe ont aussi échoué en cascade (LogicException : kernel déjà démarré).  
+[Statut] : Bloqué
 
 USR-09 Un salarié tente de créer un compte  
 [Objectif] : Vérifier qu'un salarié n'a pas le droit de créer un compte.  
@@ -196,7 +206,7 @@ USR-09 Un salarié tente de créer un compte
 Tenter d'accéder à la page Gestion des comptes par son adresse.  
 Envoyer à l'API une demande de création de compte avec le jeton du salarié.  
 [Résultat-attendu] : L'accès à la page est refusé, l'API répond avec le code 403 et aucun compte n'est créé.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 USR-10 Un manager tente de changer le rôle d'un compte  
@@ -208,7 +218,7 @@ Tenter d'accéder à la page Gestion des comptes par son adresse.
 Envoyer à l'API une demande de changement de rôle avec le jeton du manager.  
 Vérifier le rôle du compte cible.  
 [Résultat-attendu] : L'accès est refusé (code 403) et le compte cible conserve le rôle salarié.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 USR-11 Un RH tente de désactiver un compte  
@@ -220,7 +230,7 @@ Tenter d'accéder à la page Gestion des comptes par son adresse.
 Envoyer à l'API une demande de désactivation avec le jeton du RH.  
 Se connecter avec le compte cible.  
 [Résultat-attendu] : L'API répond avec le code 403, le compte reste actif et peut toujours se connecter.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 USR-12 L'admin change le rôle d'un compte  
@@ -232,7 +242,7 @@ Rechercher le compte cible dans la liste.
 Remplacer son rôle par manager et enregistrer.  
 Recharger la page.  
 [Résultat-attendu] : La modification est confirmée et le compte a uniquement le rôle manager après rechargement.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 USR-13 L'admin désactive un compte  
@@ -244,7 +254,7 @@ Désactiver le compte cible et confirmer.
 Vérifier son état dans la liste.  
 Se déconnecter, puis tenter de se connecter avec le compte cible.  
 [Résultat-attendu] : Le compte apparaît comme désactivé, sa connexion est refusée et ses données sont conservées.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 USR-14 Désigner comme manager un compte qui n'est pas manager  
@@ -256,8 +266,8 @@ Ouvrir le compte à rattacher.
 Envoyer le rattachement au compte salarié comme manager.  
 Recharger le compte.  
 [Résultat-attendu] : Le rattachement est refusé (code 422) avec un message explicite. L'ancien manager est conservé.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Test lié : UserAccountCreationTest::testManagerMustHaveManagerRole. Test fonctionnel non exécutable : connexion à la base de test impossible (MySQL 127.0.0.1:3306 injoignable au 1er passage, puis « Access denied for user 'root' » après démarrage du MySQL XAMPP local). Aucune assertion n'a pu être évaluée. Les tests suivants de la même classe ont aussi échoué en cascade (LogicException : kernel déjà démarré).  
+[Statut] : Bloqué
 
 USR-15 Un utilisateur désigné comme son propre manager  
 [Objectif] : Vérifier qu'un utilisateur ne peut pas être son propre manager.  
@@ -268,7 +278,7 @@ Ouvrir le compte du manager.
 Envoyer son propre compte comme manager.  
 Recharger le compte.  
 [Résultat-attendu] : Le rattachement est refusé (code 422) avec un message explicite. Le rattachement précédent est inchangé.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 USR-16 Les RH consultent les données d'un compte désactivé  
@@ -279,7 +289,7 @@ USR-16 Les RH consultent les données d'un compte désactivé
 Rechercher les demandes du compte désactivé.  
 Ouvrir le détail d'une demande.  
 [Résultat-attendu] : Les données et les demandes du compte désactivé sont visibles et complètes.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 USR-17 L'admin tente de se désactiver lui-même  
@@ -291,7 +301,7 @@ Tenter de désactiver son propre compte depuis la liste.
 Envoyer la même demande directement à l'API.  
 Se déconnecter puis se reconnecter.  
 [Résultat-attendu] : L'action est refusée (code 403 ou 422), le compte admin reste actif et peut se reconnecter.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 USR-18 L'admin tente de retirer son propre rôle  
@@ -303,7 +313,7 @@ Tenter de remplacer son propre rôle par salarié.
 Envoyer la même demande directement à l'API.  
 Recharger la page.  
 [Résultat-attendu] : La modification est refusée (code 403 ou 422) et le compte conserve le rôle admin.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 AUTH-01 Connexion avec des identifiants valides  
@@ -314,8 +324,8 @@ AUTH-01 Connexion avec des identifiants valides
 Saisir l'email et le mot de passe.  
 Cliquer sur le bouton de connexion.  
 [Résultat-attendu] : La connexion réussit (code 200), un jeton est délivré et l'utilisateur arrive sur son espace.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Test lié : UserAccountCreationTest::testCreatedAccountCanLogIn (connexion d'un compte venant d'être créé). Test fonctionnel non exécutable : connexion à la base de test impossible (MySQL 127.0.0.1:3306 injoignable au 1er passage, puis « Access denied for user 'root' » après démarrage du MySQL XAMPP local). Aucune assertion n'a pu être évaluée. Les tests suivants de la même classe ont aussi échoué en cascade (LogicException : kernel déjà démarré).  
+[Statut] : Bloqué
 
 AUTH-02 Connexion d'un compte désactivé  
 [Objectif] : Vérifier qu'un compte désactivé ne peut pas se connecter.  
@@ -325,7 +335,7 @@ AUTH-02 Connexion d'un compte désactivé
 Saisir l'email et le mot de passe.  
 Cliquer sur le bouton de connexion.  
 [Résultat-attendu] : La connexion est refusée (code 401), aucun jeton n'est délivré et un message d'erreur s'affiche.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 AUTH-03 Connexion avec un mauvais mot de passe  
@@ -336,7 +346,7 @@ AUTH-03 Connexion avec un mauvais mot de passe
 Saisir l'email et le mauvais mot de passe.  
 Cliquer sur le bouton de connexion.  
 [Résultat-attendu] : La connexion est refusée (code 401) avec un message générique, sans jeton délivré.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 AUTH-04 Connexion avec un email inconnu  
@@ -347,7 +357,7 @@ AUTH-04 Connexion avec un email inconnu
 Saisir l'email inconnu et le mot de passe.  
 Cliquer sur le bouton de connexion.  
 [Résultat-attendu] : La connexion est refusée (code 401) avec le même message que pour un mauvais mot de passe.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 AUTH-05 Accès à une page protégée sans jeton  
@@ -358,8 +368,8 @@ AUTH-05 Accès à une page protégée sans jeton
 Ouvrir directement la page Mes demandes.  
 Appeler l'API des demandes sans en-tête Authorization.  
 [Résultat-attendu] : L'utilisateur est redirigé vers la page Connexion, l'API répond avec le code 401 et aucune donnée n'est affichée.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Tests liés : RouteSecurityTest::testApiMutationRequiresAuthentication (exécuté) et AbsenceControllerTest::testAnonymousUserGets401 / AbsenceTypeApiTest::testAnonymousGets401 (bloqués : base de test injoignable). Résultat observé pour RouteSecurityTest : une requête d'écriture sans jeton renvoie HTTP 415 (« content-type application/x-www-form-urlencoded is not supported ») au lieu du 401 attendu — le contrôle du type de contenu passe avant l'authentification, ou le test envoie un mauvais Content-Type. RouteSecurityTest::testLoginPageIsPublicAndLogoutRequiresAnAuthenticatedSession échoue aussi : HTTP 500, template security/login.html.twig introuvable (aucun fichier dans templates/). La redirection vers la page Connexion n'est pas vérifiable (pas de front dans ce dépôt).  
+[Statut] : Échoué
 
 AUTH-06 Appel avec un jeton expiré  
 [Objectif] : Vérifier qu'un jeton expiré n'est plus accepté.  
@@ -369,7 +379,7 @@ AUTH-06 Appel avec un jeton expiré
 Placer le jeton expiré dans le navigateur.  
 Ouvrir la page Mon profil.  
 [Résultat-attendu] : L'API répond avec le code 401, aucune donnée du profil n'est affichée et l'utilisateur est renvoyé vers la page Connexion.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 AUTH-07 Appel avec un jeton dont la signature est invalide  
@@ -381,7 +391,7 @@ Se connecter et récupérer le jeton.
 Modifier la signature et remplacer le jeton dans le navigateur.  
 Ouvrir la page Mon profil.  
 [Résultat-attendu] : L'API répond avec le code 401 et aucune donnée du profil n'est affichée.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 AUTH-08 Appel avec un jeton valide sans droit  
@@ -392,7 +402,7 @@ AUTH-08 Appel avec un jeton valide sans droit
 Appeler l'API de gestion des comptes avec ce jeton.  
 Tenter d'ouvrir la page Gestion des comptes.  
 [Résultat-attendu] : L'API répond avec le code 403, aucune donnée de compte n'est affichée et la session reste ouverte.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DRT-02 Un salarié ne voit que ses propres demandes  
@@ -403,8 +413,8 @@ DRT-02 Un salarié ne voit que ses propres demandes
 Consulter la liste des demandes.
 Appeler directement l'API avec l'identifiant d'une demande du salarié B.  
 [Résultat-attendu] : La liste ne contient que les demandes du salarié A. L'accès à la demande du salarié B est refusé (code 403 ou 404).
-[Résultat-obtenu] : [À compléter après le test]
-[Statut] : non exécuté
+[Résultat-obtenu] : Tests liés : AbsenceControllerTest::testEmployeeListsOnlyOwnAbsences et testEmployeeCannotViewAnotherEmployeesAbsence. Test fonctionnel non exécutable : connexion à la base de test impossible (MySQL 127.0.0.1:3306 injoignable au 1er passage, puis « Access denied for user 'root' » après démarrage du MySQL XAMPP local). Aucune assertion n'a pu être évaluée. Les tests suivants de la même classe ont aussi échoué en cascade (LogicException : kernel déjà démarré).
+[Statut] : Bloqué
 
 DRT-04 Un manager ne voit que les demandes de son équipe  
 [Objectif] : Vérifier que le manager est limité aux demandes de son équipe.  
@@ -414,7 +424,7 @@ DRT-04 Un manager ne voit que les demandes de son équipe
 Consulter la liste des demandes de l'équipe.  
 Appeler directement l'API avec l'identifiant d'une demande de l'équipe B.  
 [Résultat-attendu] : Seules les demandes de l'équipe A sont listées. L'accès à la demande de l'équipe B est refusé (code 403 ou 404).  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DRT-05 Un manager tente de valider la demande d'une autre équipe  
@@ -425,7 +435,7 @@ DRT-05 Un manager tente de valider la demande d'une autre équipe
 Envoyer à l'API la validation de cette demande avec le jeton du manager A.  
 Vérifier le statut et l'historique de la demande.  
 [Résultat-attendu] : La validation est refusée (code 403 ou 404). La demande reste PENDING, sans ligne d'historique de décision ni changement de solde.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DRT-06 Un manager tente de valider sa propre demande  
@@ -437,7 +447,7 @@ Ouvrir sa propre demande.
 Envoyer la validation directement à l'API.  
 Vérifier le statut et le solde.  
 [Résultat-attendu] : La validation est refusée (code 403). La demande reste PENDING et le solde ne change pas.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DRT-07 Un RH tente de valider sa propre demande  
@@ -449,7 +459,7 @@ Ouvrir sa propre demande.
 Envoyer la validation directement à l'API.  
 Vérifier le statut et le solde.  
 [Résultat-attendu] : La validation est refusée (code 403). La demande reste PENDING et le solde ne change pas.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DEM-01 Demande valide avec commentaire  
@@ -461,8 +471,8 @@ Saisir la date de début et la date de fin.
 Saisir le commentaire.  
 Envoyer la demande.  
 [Résultat-attendu] : La demande est créée (code 201) avec le statut PENDING, les bonnes dates et le commentaire. Elle apparaît dans Mes demandes.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Tests liés : AbsenceControllerTest::testEmployeeCreatesValidAbsence (bloqué : base injoignable) ; AbsenceServiceTest::testCreateValidRequestReturnsPendingAbsence (service isolé, réussi : demande valide → statut PENDING). Le comportement HTTP (code 201, apparition dans Mes demandes) n'a pas pu être vérifié.  
+[Statut] : Bloqué
 
 DEM-02 Demande valide sans commentaire  
 [Objectif] : Vérifier que le commentaire est facultatif.  
@@ -473,7 +483,7 @@ Saisir la date de début et la date de fin.
 Laisser le commentaire vide.  
 Envoyer la demande.  
 [Résultat-attendu] : La demande est créée (code 201) avec le statut PENDING et sans commentaire.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DEM-03 Demande avec un champ obligatoire vide  
@@ -485,7 +495,7 @@ Remplir le formulaire sans date de début et l'envoyer.
 Remplir le formulaire sans date de fin et l'envoyer.  
 Consulter Mes demandes.  
 [Résultat-attendu] : Chaque envoi est refusé avec un message sur le champ manquant. Aucune demande n'est créée.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DEM-04 Demande d'un seul jour (début = fin)  
@@ -497,7 +507,7 @@ Saisir la même date en début et en fin.
 Envoyer la demande.  
 Consulter le détail de la demande.  
 [Résultat-attendu] : La demande est créée avec le statut PENDING et compte 1 jour ouvré.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DEM-05 Date de début < la date de fin  
@@ -509,7 +519,7 @@ Saisir la date de début puis une date de fin postérieure.
 Envoyer la demande.  
 Consulter le détail de la demande.  
 [Résultat-attendu] : La demande est créée avec le statut PENDING et compte 3 jours ouvrés.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DEM-06 Date de début déjà passée  
@@ -521,8 +531,8 @@ Saisir ces deux dates.
 Envoyer la demande.  
 Consulter Mes demandes.  
 [Résultat-attendu] : La demande est refusée (code 422) avec un message sur la date de début. Aucune demande n'est créée.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Tests liés : AbsenceControllerTest::testPastStartDateReturns422 (bloqué : base injoignable) ; AbsenceServiceTest::testCreateWithPastStartDateThrowsException (service isolé, réussi : exception levée pour une date de début passée). Le code HTTP 422 n'a pas pu être vérifié.  
+[Statut] : Bloqué
 
 DEM-08 Période sans aucun jour ouvré  
 [Objectif] : Vérifier qu'une demande ne couvrant aucun jour ouvré est refusée.  
@@ -533,8 +543,8 @@ Saisir le samedi en début et le dimanche en fin.
 Envoyer la demande.  
 Consulter Mes demandes.  
 [Résultat-attendu] : La demande est refusée (code 422) avec un message indiquant qu'aucun jour ouvré n'est couvert. Aucune demande n'est créée.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Test lié : AbsenceControllerTest::testWeekendOnlyReturns422. Test fonctionnel non exécutable : connexion à la base de test impossible (MySQL 127.0.0.1:3306 injoignable au 1er passage, puis « Access denied for user 'root' » après démarrage du MySQL XAMPP local). Aucune assertion n'a pu être évaluée. Les tests suivants de la même classe ont aussi échoué en cascade (LogicException : kernel déjà démarré). Le calcul des jours ouvrés (WorkingDaysCalculatorTest::testWeekendOnlyreturnsZero) est réussi : un week-end donne 0 jour ouvré.  
+[Statut] : Bloqué
 
 DEM-11 Chevauchement avec une demande PENDING  
 [Objectif] : Vérifier qu'une demande ne peut pas chevaucher une demande en attente.  
@@ -545,8 +555,8 @@ Saisir la période qui chevauche la demande existante.
 Envoyer la demande.  
 Consulter Mes demandes.  
 [Résultat-attendu] : La nouvelle demande est refusée (code 422) avec un message de chevauchement. La demande existante est inchangée.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Tests liés : AbsenceControllerTest::testOverlapWithPendingAbsenceReturns409 (bloqué : base injoignable) ; AbsenceServiceTest::testCreateWithOverlapThrowsException (service isolé, réussi : exception levée en cas de chevauchement). Attention : le test fonctionnel attend le code 409 alors que la fiche prévoit 422 — écart à trancher.  
+[Statut] : Bloqué
 
 DEM-12 Chevauchement avec une demande APPROVED  
 [Objectif] : Vérifier qu'une demande ne peut pas chevaucher une demande approuvée.  
@@ -557,7 +567,7 @@ Saisir la période qui chevauche la demande approuvée.
 Envoyer la demande.  
 Vérifier Mes demandes et le solde.  
 [Résultat-attendu] : La nouvelle demande est refusée (code 422) avec un message de chevauchement. La demande approuvée et le solde sont inchangés.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DEM-13 Même période qu'une demande REJECTED ou CANCELLED  
@@ -569,8 +579,8 @@ Déposer une demande sur la période de la demande REJECTED.
 Déposer une demande sur la période de la demande CANCELLED.  
 Consulter Mes demandes.  
 [Résultat-attendu] : Les deux nouvelles demandes sont créées avec le statut PENDING. Les anciennes conservent leur statut.  
-[Résultat-obtenu] : [À compléter après le test]  
-[Statut] : non exécuté
+[Résultat-obtenu] : Test lié : AbsenceControllerTest::testSamePeriodAsRejectedAbsenceIsAllowed (couvre uniquement REJECTED, pas CANCELLED). Test fonctionnel non exécutable : connexion à la base de test impossible (MySQL 127.0.0.1:3306 injoignable au 1er passage, puis « Access denied for user 'root' » après démarrage du MySQL XAMPP local). Aucune assertion n'a pu être évaluée. Les tests suivants de la même classe ont aussi échoué en cascade (LogicException : kernel déjà démarré).  
+[Statut] : Bloqué
 
 DEM-14 Demande qui commence le lendemain d'une autre  
 [Objectif] : Vérifier que deux demandes consécutives ne sont pas considérées comme un chevauchement.  
@@ -581,7 +591,7 @@ Saisir la période commençant le lendemain de la fin de la demande existante.
 Envoyer la demande.  
 Consulter Mes demandes.  
 [Résultat-attendu] : La nouvelle demande est créée avec le statut PENDING.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DEM-16 Statut et date de création imposés par le serveur  
@@ -592,7 +602,7 @@ DEM-16 Statut et date de création imposés par le serveur
 Envoyer à l'API une demande contenant ces deux valeurs forcées.  
 Lire la demande enregistrée.  
 [Résultat-attendu] : La demande enregistrée a le statut PENDING et la date de création du serveur (ou la requête est refusée sans rien créer).  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DEM-17 Le propriétaire modifie sa demande  
@@ -604,7 +614,7 @@ Ouvrir la demande en modification.
 Changer la date de fin et le commentaire.  
 Enregistrer puis recharger la page.  
 [Résultat-attendu] : Les nouvelles valeurs sont enregistrées, la durée est recalculée et le statut reste PENDING.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 DEM-18 Le manager tente de modifier la demande d'un subordonné  
@@ -615,7 +625,7 @@ DEM-18 Le manager tente de modifier la demande d'un subordonné
 Envoyer à l'API la modification avec le jeton du manager.  
 Relire la demande.  
 [Résultat-attendu] : La modification est refusée (code 403) et la demande est inchangée.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 STA-03 Refuser une demande déjà approuvée  
@@ -627,7 +637,7 @@ Ouvrir la demande approuvée.
 Envoyer le refus directement à l'API.  
 Vérifier le statut, le solde et l'historique.  
 [Résultat-attendu] : Le refus est rejeté (code 422). La demande reste APPROVED, sans changement de solde ni nouvelle ligne d'historique.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 STA-01 Les transitions autorisées  
@@ -639,7 +649,7 @@ Avec le manager, valider la première demande et refuser la deuxième.
 Avec le propriétaire, annuler la troisième demande (PENDING).  
 Avec le propriétaire, annuler la quatrième demande (APPROVED, non commencée).  
 [Résultat-attendu] : Les quatre transitions réussissent, chaque demande a le statut attendu et une ligne d'historique est ajoutée à chaque changement.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 STA-02 Les transitions non prévues  
@@ -650,7 +660,7 @@ STA-02 Les transitions non prévues
 Pour chaque transition, envoyer la demande à l'API avec le compte concerné.  
 Après chaque essai, relire le statut et l'historique.  
 [Résultat-attendu] : Chaque transition est refusée (code 4xx), les statuts, les soldes et l'historique restent inchangés.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 STA-06 Valider deux fois la même demande  
@@ -662,7 +672,7 @@ Valider la demande.
 Envoyer une seconde fois la même validation à l'API.  
 Vérifier le solde et l'historique.  
 [Résultat-attendu] : La première validation réussit, la seconde est refusée. Le solde n'est débité qu'une fois et une seule ligne d'historique de validation existe.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 STA-07 Le propriétaire annule une demande PENDING  
@@ -674,7 +684,7 @@ Ouvrir la demande.
 Cliquer sur annuler et confirmer.  
 Consulter Mes demandes et l'historique.  
 [Résultat-attendu] : La demande passe à CANCELLED et une ligne d'historique est ajoutée.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 STA-08 Le manager tente d'annuler une demande PENDING  
@@ -685,7 +695,7 @@ STA-08 Le manager tente d'annuler une demande PENDING
 Envoyer l'annulation à l'API avec le jeton du manager.  
 Relire la demande et son historique.  
 [Résultat-attendu] : L'annulation est refusée (code 403). La demande reste PENDING sans nouvelle ligne d'historique.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 STA-11 Annuler une demande APPROVED déjà commencée  
@@ -697,7 +707,7 @@ Ouvrir la demande.
 Envoyer l'annulation directement à l'API.  
 Vérifier le statut et le solde.  
 [Résultat-attendu] : L'annulation est refusée (code 422). La demande reste APPROVED et aucun jour n'est recrédité.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 VAL-01 Le manager valide une demande  
@@ -709,7 +719,7 @@ Ouvrir la demande.
 Cliquer sur valider et confirmer.  
 Vérifier le statut, le solde et l'historique.  
 [Résultat-attendu] : La demande passe à APPROVED, le solde disponible tient compte des 3 jours (22 jours) et une ligne d'historique est créée.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 VAL-05 Solde devenu insuffisant au moment de valider  
@@ -721,7 +731,7 @@ Ouvrir la demande.
 Tenter de la valider.  
 Vérifier le statut et le solde.  
 [Résultat-attendu] : La validation est refusée (code 422) avec un message sur le solde insuffisant. La demande reste PENDING et le solde ne devient pas négatif.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 VAL-08 Validation d'une demande dont la date de début est passée  
@@ -733,7 +743,7 @@ Ouvrir la demande.
 Tenter de la valider.  
 Vérifier le statut, le solde et l'historique.  
 [Résultat-attendu] : La validation est refusée (code 422). La demande reste PENDING, sans changement de solde ni ligne d'historique de validation.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 HIS-01 Une décision crée une ligne d'historique complète  
@@ -744,7 +754,7 @@ HIS-01 Une décision crée une ligne d'historique complète
 Refuser la demande avec le commentaire.  
 Ouvrir l'historique de la demande.  
 [Résultat-attendu] : Une nouvelle ligne indique l'auteur, la date et l'heure, l'ancien statut PENDING, le nouveau statut REJECTED et le commentaire.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 HIS-02 Tentative de modifier ou supprimer l'historique  
@@ -756,7 +766,7 @@ Envoyer à l'API une modification de la ligne.
 Envoyer à l'API une suppression de la ligne.  
 Recharger l'historique.  
 [Résultat-attendu] : Les deux opérations sont refusées (code 403, 404 ou 405) et la ligne reste identique.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 HIS-03 Le propriétaire consulte l'historique de sa demande  
@@ -767,7 +777,7 @@ HIS-03 Le propriétaire consulte l'historique de sa demande
 Ouvrir la demande.  
 Afficher son historique.  
 [Résultat-attendu] : L'historique complet s'affiche dans l'ordre chronologique, sans possibilité de le modifier.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 HIS-04 Le manager et les RH consultent l'historique  
@@ -778,7 +788,7 @@ HIS-04 Le manager et les RH consultent l'historique
 Se connecter avec le manager A et ouvrir l'historique.  
 Se déconnecter, se connecter avec le RH et ouvrir le même historique.  
 [Résultat-attendu] : Les deux comptes voient le même historique complet.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 HIS-05 Un collègue ou un autre manager consulte l'historique  
@@ -789,7 +799,7 @@ HIS-05 Un collègue ou un autre manager consulte l'historique
 Se connecter avec le salarié B et appeler l'historique de la demande.  
 Se connecter avec le manager B et faire le même appel.  
 [Résultat-attendu] : Les deux accès sont refusés (code 403 ou 404) et aucune ligne d'historique n'est affichée.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 SOL-04 Un salarié tente de modifier son solde  
@@ -801,7 +811,7 @@ Vérifier qu'aucun champ ne permet de modifier le solde.
 Envoyer à l'API une modification du solde avec le jeton du salarié.  
 Recharger la page.  
 [Résultat-attendu] : La modification est refusée (code 403, 404 ou 405) et le solde est inchangé.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 SOL-05 Calcul du solde géré côté serveur et non par un acteur  
@@ -813,7 +823,7 @@ Envoyer à l'API la demande avec les valeurs falsifiées.
 Faire valider la demande par le manager.  
 Consulter la page Soldes de congés.  
 [Résultat-attendu] : Les valeurs envoyées sont ignorées (ou la requête est refusée). Si la demande est créée, elle compte 2 jours et le solde final est de 23 jours.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 SOL-06 Les demandes refusées et annulées ne comptent pas  
@@ -825,7 +835,7 @@ Déposer les deux demandes.
 Faire refuser la première par le manager et annuler la seconde par le salarié.  
 Recharger la page Soldes de congés.  
 [Résultat-attendu] : Le solde disponible est de 25 jours.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 SOL-07 Demande plus longue que le solde disponible  
@@ -837,7 +847,7 @@ Saisir la période.
 Envoyer la demande.  
 Consulter Mes demandes et le solde.  
 [Résultat-attendu] : La demande est refusée (code 422) avec un message sur le solde insuffisant. Aucune demande n'est créée et le solde reste de 2 jours.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 SOL-08 Demande égale au solde disponible  
@@ -849,7 +859,7 @@ Saisir la période.
 Envoyer la demande.  
 Consulter Mes demandes.  
 [Résultat-attendu] : La demande est créée avec le statut PENDING.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 SOL-10 Annuler une demande APPROVED recrédite les jours  
@@ -861,7 +871,7 @@ Ouvrir la demande approuvée.
 L'annuler et confirmer.  
 Consulter la page Soldes de congés.  
 [Résultat-attendu] : La demande passe à CANCELLED et le solde disponible revient à 25 jours, avec un seul recrédit.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 CAL-03 Les RH voient toutes les équipes  
@@ -872,7 +882,7 @@ CAL-03 Les RH voient toutes les équipes
 Ouvrir le calendrier.  
 Se placer sur le mois des deux congés.  
 [Résultat-attendu] : Les congés des équipes A et B sont affichés aux bonnes dates.  
-[Résultat-obtenu] : [À compléter après le test]  
+[Résultat-obtenu] : Aucun test automatisé dans le dossier tests/ pour ce cas : vérification non effectuée.  
 [Statut] : non exécuté
 
 
@@ -884,6 +894,6 @@ Quels cas sont les plus importants à vérifier en premier et pourquoi ?
 4 Noter les résultats de la relance
 Relancez les tests avec des données adaptées, puis complétez :
 
-Les résultats sont-ils identiques à ceux du premier passage ? [Oui ou non, puis explication]
-Si un résultat change, quel cas est concerné et pourquoi ? [À compléter ou aucun]
-Preuves des deux passages : [Liens vers les fichiers conservés dans resultats/]
+Les résultats sont-ils identiques à ceux du premier passage ? Oui, identiques : 56 tests, 10 réussis, 44 erreurs, 2 échecs, avec exactement les mêmes tests en erreur. Seule la nature de l'erreur de connexion diffère (1er passage : connexion refusée car MySQL éteint ; 2e passage : « Access denied for user 'root' » car MySQL tourne mais les identifiants de .env.test sont refusés). Les données n'ont pas pu être adaptées car la base de test reste inaccessible.
+Si un résultat change, quel cas est concerné et pourquoi ? Aucun : aucun cas ne change de statut entre les deux passages (13 Bloqué, 1 Échoué, le reste non exécuté faute de test automatisé).
+Preuves des deux passages : Aucun fichier conservé dans resultats/ (le dossier n'a pas été créé pour ne rien modifier dans le projet) ; la sortie complète de chaque passage n'est que dans le terminal.
