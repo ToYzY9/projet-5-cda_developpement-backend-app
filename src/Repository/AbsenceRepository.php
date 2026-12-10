@@ -5,6 +5,8 @@ namespace App\Repository;
 use App\Entity\Absence;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Entity\User; 
+use App\Enum\AbsenceStatus;
 
 /**
  * @extends ServiceEntityRepository<Absence>
@@ -40,4 +42,23 @@ class AbsenceRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    /**
+     * Returns the PENDING or APPROVED absences of a user overlapping the given period.
+     *
+     * @return Absence[]
+     */
+    public function findOverlapping(User $user, \DateTimeImmutable $start, \DateTimeImmutable $end): array
+    {
+        return $this->createQueryBuilder('a')
+            ->andWhere('a.user = :user')
+            ->andWhere('a.status IN (:statuses)')
+            ->andWhere('a.startDate <= :end AND a.endDate >= :start')
+            ->setParameter('user', $user)
+            ->setParameter('statuses', [AbsenceStatus::PENDING, AbsenceStatus::APPROVED])
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->getQuery()
+            ->getResult();
+    }
 }

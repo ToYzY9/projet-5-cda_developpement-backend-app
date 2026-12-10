@@ -19,6 +19,7 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 
 #[ApiResource(
@@ -56,8 +57,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $plainPassword = null;
 
     /** @var list<string> */
+    #[Groups(['user:read', 'user:create', 'user:update'])]
+    #[Assert\All([
+        new Assert\Choice(choices: ['ROLE_EMPLOYEE', 'ROLE_MANAGER', 'ROLE_HR', 'ROLE_ADMIN'])
+    ])]
+    #[Assert\NotBlank(groups: ['user:create'])]
     #[ORM\Column(type: Types::JSON)]
-    private array $roles = [Role::EMPLOYEE->value];
+    private array $roles = [];
 
     #[Groups(['user:read', 'user:create', 'user:update', 'user:profil'])]
     #[ORM\Column(length: 50)]
@@ -70,6 +76,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $isActive = true;
 
+    #[Groups(['user:read', 'user:create', 'user:update'])]
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true)]
     private ?User $manager = null;
@@ -169,5 +176,38 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setManager(?User $manager): void
     {
         $this->manager = $manager;
+    }
+
+    /**
+     * Valide le choix du manager.
+     *
+     * #[Assert\Callback] : le Validator de Symfony appelle cette méthode tout seul
+     * au moment de la validation (POST, PUT, PATCH). Si on ajoute une violation,
+     * l'API répond en 422 avec le message d'erreur.
+     */
+    #[Assert\Callback]
+    public function validateManager(ExecutionContextInterface $context): void
+    {
+        // Cas 1 : aucun manager choisi. Le champ est facultatif, donc rien à vérifier.
+        if (null === $this->manager) {
+            return;
+        }
+
+        // Cas 2 : un utilisateur ne peut pas être son propre manager.
+        if ($this->manager === $this) {
+            $context->buildViolation('Un utilisateur ne peut pas être son propre manager.')
+                ->atPath('manager') // l'erreur apparaît sur le champ "manager" dans la réponse
+                ->addViolation();
+
+            return; // inutile de faire la vérification suivante
+        }
+
+        // Cas 3 : le manager choisi doit avoir le rôle ROLE_MANAGER.
+        // "true" = comparaison stricte dans in_array().
+        if (!in_array(Role::MANAGER->value, $this->manager->getRoles(), true)) {
+            $context->buildViolation('Le manager choisi doit avoir le rôle ROLE_MANAGER.')
+                ->atPath('manager')
+                ->addViolation();
+        }
     }
 }

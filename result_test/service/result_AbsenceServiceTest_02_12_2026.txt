@@ -1,0 +1,10 @@
+PHPUnit 13.4.8 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.12
+Configuration: /Users/admin/Darty Cloud/CDA ADRAR/Projet groupe back /projet-5-cda_developpement-backend-app/phpunit.dist.xml
+
+....                                                                4 / 4 (100%)
+
+Time: 00:00.010, Memory: 22.00 MB
+
+OK (4 tests, 10 assertions)
