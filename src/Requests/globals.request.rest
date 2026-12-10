@@ -21,6 +21,6 @@ Accept: application/json
 Content-Type: application/json
 
 {
-    "username": "admin@test.fr",
+    "email": "admin@test.fr",
     "password": "password"
 }
