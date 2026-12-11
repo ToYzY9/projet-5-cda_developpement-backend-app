@@ -47,7 +47,7 @@ class AbsenceService
 
         // RG-DEM-06 : pas de chevauchement
         $overlappingAbsences = $this->absenceRepository->findOverlapping($user, $start, $end);
-        if (! empty($overlappingAbsences)) {
+        if ($overlappingAbsences !== []) {
             throw new BusinessRuleException('The absence period overlaps with an existing absence.', 409);
         }
         // RG-DEM-10 (soldes, complémentaire) : à ajouter plus tard

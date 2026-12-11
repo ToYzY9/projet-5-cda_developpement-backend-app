@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // src/Exception/BusinessRuleExceptionListener.php
 
 namespace App\EventListener;

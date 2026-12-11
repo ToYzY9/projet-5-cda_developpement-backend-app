@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // src/Service/WorkingDaysCalculator.php
 
 namespace App\Service;

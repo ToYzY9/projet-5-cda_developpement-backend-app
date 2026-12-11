@@ -16,17 +16,17 @@ use Symfony\Component\Serializer\Attribute\Groups;
     operations: [
         new GetCollection(
             uriTemplate: '/absences/me',
-            provider: ListAllMyAbsencesProvider::class,
-            security: "is_granted('ROLE_USER')",
             normalizationContext: [
                 'groups' => ['absence:read', 'user:read'],
-            ]
+            ],
+            security: "is_granted('ROLE_USER')",
+            provider: ListAllMyAbsencesProvider::class
         ),
         new Get(
-            security: "is_granted('ROLE_HR') or object.getUser()==user",
             normalizationContext: [
                 'groups' => ['absence:read', 'user:read'],
-            ]
+            ],
+            security: "is_granted('ROLE_HR') or object.getUser()==user"
         ),
     ]
 )]

@@ -2,13 +2,17 @@
 
 declare(strict_types=1);
 
-use phpDocumentor\Reflection\PseudoTypes\True_;
 use Rector\Config\RectorConfig;
+use Rector\Set\ValueObject\SetList;
 
 return RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/src',
         __DIR__ . '/tests',
     ])
-    ->withPhpSets(php85: true)
-    ->withTypeCoverageLevel(0);
+    ->withSets([
+        SetList::CODE_QUALITY,
+        SetList::DEAD_CODE,
+        SetList::TYPE_DECLARATION,
+    ])
+    ->withPhpSets(php85: true);
