@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 use Symfony\Component\Dotenv\Dotenv;
 
-require dirname(__DIR__).'/vendor/autoload.php';
+// Vérifiez que le chemin vers autoload.php est correct
+require __DIR__ . '/../vendor/autoload.php';
 
-if (method_exists(Dotenv::class, 'bootEnv')) {
-    (new Dotenv())->bootEnv(dirname(__DIR__).'/.env');
-}
+// Vérifiez que le chemin vers le fichier .env est correct
+new Dotenv()->bootEnv(__DIR__ . '/../.env');
 
 if ($_SERVER['APP_DEBUG']) {
     umask(0000);
