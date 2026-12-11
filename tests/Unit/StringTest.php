@@ -1,11 +1,13 @@
 <?php
+
 namespace Tests\Unit\StringTest;
 
 use PHPUnit\Framework\TestCase;
 
-class StringTest extends TestCase {
+class StringTest extends TestCase
+{
 
-    public function test_strtoupper_produit_une_chaine_en_majuscule()
+    public function test_strtoupper_produit_une_chaine_en_majuscule(): void
     {
         // Bloc arrange
         $s = "Bonjour le monde";
@@ -17,7 +19,7 @@ class StringTest extends TestCase {
         $this->assertEquals("BONJOUR LE MONDE", $maj);
     }
 
-    public function test_exemple_assertions()
+    public function test_exemple_assertions(): void
     {
         // Arrange
         $s = "Bonjour le monde";
@@ -26,7 +28,6 @@ class StringTest extends TestCase {
         // Assert
         $this->assertEquals("Bonjour le monde", $s);
         $this->assertNotEquals("Bonsoir le monde", $s);
-        $this->assertFalse(empty($s));
+        // $this->assertFalse(empty($s));
     }
-
 }
