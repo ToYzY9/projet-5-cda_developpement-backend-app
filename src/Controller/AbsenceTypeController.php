@@ -11,10 +11,12 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/api/absence-types')]
 class AbsenceTypeController extends AbstractController
 {
-  #[Route('', methods: ['POST'])]
-  #[IsGranted('ROLE_HR')]
-  public function create(Request $request): JsonResponse
-  {
-    return $this->json(['message' => 'Absence type created'], 201);
-  }
+    #[Route('', methods: ['POST'])]
+    #[IsGranted('ROLE_HR')]
+    public function create(Request $request): JsonResponse
+    {
+        return $this->json([
+            'message' => 'Absence type created',
+        ], 201);
+    }
 }

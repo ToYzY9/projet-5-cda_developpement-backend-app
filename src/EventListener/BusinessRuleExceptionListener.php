@@ -1,4 +1,5 @@
 <?php
+
 // src/Exception/BusinessRuleExceptionListener.php
 
 namespace App\EventListener;
@@ -11,17 +12,19 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 #[AsEventListener]
 class BusinessRuleExceptionListener
 {
-  public function __invoke(ExceptionEvent $event): void
-  {
-    $exception = $event->getThrowable();
+    public function __invoke(ExceptionEvent $event): void
+    {
+        $exception = $event->getThrowable();
 
-    if (!$exception instanceof BusinessRuleException) {
-      return; 
+        if (! $exception instanceof BusinessRuleException) {
+            return;
+        }
+        $response = new JsonResponse(
+            [
+                'error' => $exception->getMessage(),
+            ],
+            $exception->getStatusCode()
+        );
+        $event->setResponse($response);
     }
-    $response = new JsonResponse(
-      ['error' => $exception->getMessage()],
-      $exception->getStatusCode()
-    );
-    $event->setResponse($response);
-  }
 }

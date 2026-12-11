@@ -1,5 +1,7 @@
 <?php
+
 // src/Enum/AbsenceStatus.php
+
 namespace App\Enum;
 
 enum AbsenceStatus: string

@@ -1,4 +1,5 @@
 <?php
+
 // tests/Unit/Service/WorkingDaysCalculatorTest.php
 
 namespace App\Tests\Unit\Service;
@@ -8,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class WorkingDaysCalculatorTest extends TestCase
 {
-  // testFullWeekReturnsFiveDays (lundi → dimanche = 5)
+    // testFullWeekReturnsFiveDays (lundi → dimanche = 5)
     public function testFullWeekReturnsFiveDays(): void
     {
         // Arrange
@@ -23,34 +24,33 @@ class WorkingDaysCalculatorTest extends TestCase
         $this->assertSame(5, $result);
     }
 
-  // testWeekendOnlyReturnsZero (samedi → dimanche = 0)
-  public function testWeekendOnlyreturnsZero(): void
+    // testWeekendOnlyReturnsZero (samedi → dimanche = 0)
+    public function testWeekendOnlyreturnsZero(): void
     {
-      // Arrange
-      $calculator = new WorkingDaysCalculator();
-      $start = new \DateTimeImmutable('2027-01-09'); // samedi
-      $end = new \DateTimeImmutable('2027-01-10');   // dimanche
+        // Arrange
+        $calculator = new WorkingDaysCalculator();
+        $start = new \DateTimeImmutable('2027-01-09'); // samedi
+        $end = new \DateTimeImmutable('2027-01-10');   // dimanche
 
-      //Act 
-      $result = $calculator->calculate($start, $end);
+        // Act
+        $result = $calculator->calculate($start, $end);
 
-      //Assert
-      $this->assertSame(0, $result);
+        // Assert
+        $this->assertSame(0, $result);
     }
 
     // testSingleDayReturnsOne (même date de début et de fin, un mercredi)
     public function testSingleDayReturnsOne(): void
     {
-      // Arrange
-      $calculator = new WorkingDaysCalculator();
-      $start = new \DateTimeImmutable('2027-01-06'); // mercredi
-      $end = new \DateTimeImmutable('2027-01-06');   // même date
+        // Arrange
+        $calculator = new WorkingDaysCalculator();
+        $start = new \DateTimeImmutable('2027-01-06'); // mercredi
+        $end = new \DateTimeImmutable('2027-01-06');   // même date
 
-      // Act
-      $result = $calculator->calculate($start, $end);
+        // Act
+        $result = $calculator->calculate($start, $end);
 
-      // Assert
-      $this->assertSame(1, $result);
+        // Assert
+        $this->assertSame(1, $result);
     }
-    
 }

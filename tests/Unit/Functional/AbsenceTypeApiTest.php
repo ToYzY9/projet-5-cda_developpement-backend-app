@@ -15,9 +15,10 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  */
 class AbsenceTypeApiTest extends WebTestCase
 {
-    private const URL = '/api/absence_types';
+    private const string URL = '/api/absence_types';
 
     private KernelBrowser $client;
+
     private int $lastIdBeforeTest;
 
     protected function setUp(): void
@@ -87,7 +88,9 @@ class AbsenceTypeApiTest extends WebTestCase
 
     public function testBlankLabelReturns422(): void
     {
-        $this->postAbsenceType('rh@test.fr', ['label' => ''] + $this->validPayload());
+        $this->postAbsenceType('rh@test.fr', [
+            'label' => '',
+        ] + $this->validPayload());
 
         self::assertResponseStatusCodeSame(422);
     }
@@ -153,7 +156,9 @@ class AbsenceTypeApiTest extends WebTestCase
     {
         $id = $this->createAbsenceType();
 
-        $this->request('PATCH', 'rh@test.fr', ['isActive' => false], self::URL.'/'.$id, 'application/merge-patch+json');
+        $this->request('PATCH', 'rh@test.fr', [
+            'isActive' => false,
+        ], self::URL.'/'.$id, 'application/merge-patch+json');
 
         self::assertResponseIsSuccessful();
         self::assertFalse($this->responseData()['isActive']);
@@ -178,7 +183,9 @@ class AbsenceTypeApiTest extends WebTestCase
     {
         $id = $this->createAbsenceType();
 
-        $this->request('PATCH', 'salarie1@test.fr', ['isActive' => false], self::URL.'/'.$id, 'application/merge-patch+json');
+        $this->request('PATCH', 'salarie1@test.fr', [
+            'isActive' => false,
+        ], self::URL.'/'.$id, 'application/merge-patch+json');
 
         self::assertResponseStatusCodeSame(403);
     }
@@ -226,6 +233,9 @@ class AbsenceTypeApiTest extends WebTestCase
         return $this->responseData()['id'];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function validPayload(): array
     {
         return [
@@ -236,27 +246,39 @@ class AbsenceTypeApiTest extends WebTestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     */
     private function postAbsenceType(?string $email, array $payload): void
     {
         $this->request('POST', $email, $payload);
     }
 
-    /** Envoie une requête sur l'API des types d'absence (par défaut la collection), connecté avec un JWT si un email est donné */
+    /**
+     * Envoie une requête sur l'API des types d'absence (par défaut la collection), connecté avec un JWT si un email est donné.
+     *
+     * @param array<string, mixed>|null $payload
+     */
     private function request(string $method, ?string $email, ?array $payload = null, string $url = self::URL, string $contentType = 'application/json'): void
     {
-        $headers = ['CONTENT_TYPE' => $contentType, 'HTTP_ACCEPT' => 'application/json'];
+        $headers = [
+            'CONTENT_TYPE' => $contentType,
+            'HTTP_ACCEPT' => 'application/json',
+        ];
 
-        if (null !== $email) {
+        if ($email !== null) {
             $headers['HTTP_AUTHORIZATION'] = 'Bearer '.$this->createToken($email);
         }
 
-        $this->client->request($method, $url, [], [], $headers, null === $payload ? null : json_encode($payload));
+        $this->client->request($method, $url, [], [], $headers, $payload === null ? null : json_encode($payload));
     }
 
     private function createToken(string $email): string
     {
-        $user = static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $email]);
-        self::assertInstanceOf(User::class, $user, "Utilisateur $email absent : as-tu chargé les fixtures en env test ?");
+        $user = static::getContainer()->get(UserRepository::class)->findOneBy([
+            'email' => $email,
+        ]);
+        self::assertInstanceOf(User::class, $user, "Utilisateur {$email} absent : as-tu chargé les fixtures en env test ?");
 
         return static::getContainer()->get(JWTTokenManagerInterface::class)->create($user);
     }
@@ -266,6 +288,9 @@ class AbsenceTypeApiTest extends WebTestCase
         return static::getContainer()->get(EntityManagerInterface::class);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function responseData(): array
     {
         return json_decode($this->client->getResponse()->getContent(), true);

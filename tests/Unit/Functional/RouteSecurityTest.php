@@ -25,5 +25,4 @@ class RouteSecurityTest extends WebTestCase
         $client->request('GET', '/logout');
         self::assertResponseRedirects('/login');
     }
-
 }

@@ -1,5 +1,7 @@
 <?php
+
 // src/Enum/Role.php
+
 namespace App\Enum;
 
 enum Role: string

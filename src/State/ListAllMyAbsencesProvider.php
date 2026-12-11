@@ -11,19 +11,20 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final readonly class ListAllMyAbsencesProvider implements ProviderInterface
 {
-  public function __construct(
-    private AbsenceService $absenceService,
-    private Security $security,
-  ){}
-
-  public function provide(Operation $operation, array $uriVariables = [], array $context = []): iterable
-  {
-    $user = $this->security->getUser();
-
-    if (!$user instanceof User){
-      throw new AccessDeniedHttpException('Utilisateur non authentifié.');
+    public function __construct(
+        private AbsenceService $absenceService,
+        private Security $security,
+    ) {
     }
 
-    return $this->absenceService->listAllForUser($user);
-  }
+    public function provide(Operation $operation, array $uriVariables = [], array $context = []): iterable
+    {
+        $user = $this->security->getUser();
+
+        if (! $user instanceof User) {
+            throw new AccessDeniedHttpException('Utilisateur non authentifié.');
+        }
+
+        return $this->absenceService->listAllForUser($user);
+    }
 }

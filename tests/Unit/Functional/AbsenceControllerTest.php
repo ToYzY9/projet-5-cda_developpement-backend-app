@@ -1,10 +1,11 @@
 <?php
+
 // tests/Functional/AbsenceControllerTest.php
 
 namespace App\Tests\Functional;
 
-use App\Entity\User;
 use App\Entity\Absence;
+use App\Entity\User;
 use App\Repository\AbsenceRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,6 +26,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 class AbsenceControllerTest extends WebTestCase
 {
     private KernelBrowser $client;
+
     private int $lastAbsenceIdBeforeTest;
 
     protected function setUp(): void
@@ -189,14 +191,22 @@ class AbsenceControllerTest extends WebTestCase
         $userRepository = static::getContainer()->get(UserRepository::class);
         $absenceRepository = static::getContainer()->get(AbsenceRepository::class);
 
-        $employeeA = $userRepository->findOneBy(['email' => 'salarie1@test.fr']);
-        $employeeB = $userRepository->findOneBy(['email' => 'salarie2@test.fr']);
+        $employeeA = $userRepository->findOneBy([
+            'email' => 'salarie1@test.fr',
+        ]);
+        $employeeB = $userRepository->findOneBy([
+            'email' => 'salarie2@test.fr',
+        ]);
 
         self::assertInstanceOf(User::class, $employeeA);
         self::assertInstanceOf(User::class, $employeeB);
 
-        $employeeAAbsences = $absenceRepository->findBy(['user' => $employeeA]);
-        $employeeBAbsences = $absenceRepository->findBy(['user' => $employeeB]);
+        $employeeAAbsences = $absenceRepository->findBy([
+            'user' => $employeeA,
+        ]);
+        $employeeBAbsences = $absenceRepository->findBy([
+            'user' => $employeeB,
+        ]);
         self::assertNotEmpty($employeeAAbsences);
         self::assertNotEmpty($employeeBAbsences);
 
@@ -219,11 +229,15 @@ class AbsenceControllerTest extends WebTestCase
     public function testEmployeeCannotViewAnotherEmployeesAbsence(): void
     {
         $employeeB = static::getContainer()->get(UserRepository::class)
-            ->findOneBy(['email' => 'salarie2@test.fr']);
+            ->findOneBy([
+                'email' => 'salarie2@test.fr',
+            ]);
         self::assertInstanceOf(User::class, $employeeB);
 
         $absenceB = static::getContainer()->get(AbsenceRepository::class)
-            ->findOneBy(['user' => $employeeB]);
+            ->findOneBy([
+                'user' => $employeeB,
+            ]);
         self::assertInstanceOf(Absence::class, $absenceB);
         self::assertNotNull($absenceB->getId());
 
@@ -235,10 +249,16 @@ class AbsenceControllerTest extends WebTestCase
         self::assertContains($this->client->getResponse()->getStatusCode(), [403, 404]);
     }
 
-    /** Envoie POST /api/absences, connecté avec un JWT si un email est donné */
+    /**
+     * Envoie POST /api/absences, connecté avec un JWT si un email est donné.
+     *
+     * @param array<string, mixed> $payload
+     */
     private function postAbsence(?string $email, array $payload): void
     {
-        $headers = ['CONTENT_TYPE' => 'application/json'];
+        $headers = [
+            'CONTENT_TYPE' => 'application/json',
+        ];
 
         if ($email !== null) {
             $headers['HTTP_AUTHORIZATION'] = 'Bearer ' . $this->createToken($email);
@@ -249,8 +269,10 @@ class AbsenceControllerTest extends WebTestCase
 
     private function createToken(string $email): string
     {
-        $user = static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $email]);
-        self::assertInstanceOf(User::class, $user, "Utilisateur $email absent : as-tu chargé les fixtures en env test ?");
+        $user = static::getContainer()->get(UserRepository::class)->findOneBy([
+            'email' => $email,
+        ]);
+        self::assertInstanceOf(User::class, $user, "Utilisateur {$email} absent : as-tu chargé les fixtures en env test ?");
 
         return static::getContainer()->get(JWTTokenManagerInterface::class)->create($user);
     }
@@ -260,6 +282,9 @@ class AbsenceControllerTest extends WebTestCase
         return static::getContainer()->get(EntityManagerInterface::class);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function responseData(): array
     {
         return json_decode($this->client->getResponse()->getContent(), true);

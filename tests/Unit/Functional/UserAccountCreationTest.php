@@ -17,11 +17,14 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  */
 class UserAccountCreationTest extends WebTestCase
 {
-    private const URL = '/api/users';
-    private const NEW_EMAIL = 'nouveau.salarie@test.fr';
-    private const NEW_PASSWORD = 'MotDePasse123!';
+    private const string URL = '/api/users';
+
+    private const string NEW_EMAIL = 'nouveau.salarie@test.fr';
+
+    private const string NEW_PASSWORD = 'MotDePasse123!';
 
     private KernelBrowser $client;
+
     private int $lastUserIdBeforeTest;
 
     protected function setUp(): void
@@ -77,7 +80,9 @@ class UserAccountCreationTest extends WebTestCase
         $this->postUser('rh@test.fr', $this->validPayload());
         self::assertResponseStatusCodeSame(201);
 
-        $this->client->request('POST', '/api/login_check', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+        $this->client->request('POST', '/api/login_check', [], [], [
+            'CONTENT_TYPE' => 'application/json',
+        ], json_encode([
             'email' => self::NEW_EMAIL,
             'password' => self::NEW_PASSWORD,
         ]));
@@ -97,7 +102,9 @@ class UserAccountCreationTest extends WebTestCase
     {
         $managerId = $this->userId('manager@test.fr');
 
-        $this->postUser('rh@test.fr', ['manager' => self::URL.'/'.$managerId] + $this->validPayload());
+        $this->postUser('rh@test.fr', [
+            'manager' => self::URL.'/'.$managerId,
+        ] + $this->validPayload());
 
         self::assertResponseStatusCodeSame(201);
         self::assertStringEndsWith(self::URL.'/'.$managerId, $this->responseData()['manager']);
@@ -108,14 +115,18 @@ class UserAccountCreationTest extends WebTestCase
         // salarie1@test.fr n'a pas le rôle ROLE_MANAGER
         $employeeId = $this->userId('salarie1@test.fr');
 
-        $this->postUser('rh@test.fr', ['manager' => self::URL.'/'.$employeeId] + $this->validPayload());
+        $this->postUser('rh@test.fr', [
+            'manager' => self::URL.'/'.$employeeId,
+        ] + $this->validPayload());
 
         self::assertResponseStatusCodeSame(422);
     }
 
     public function testDuplicateEmailReturns422(): void
     {
-        $this->postUser('rh@test.fr', ['email' => 'salarie1@test.fr'] + $this->validPayload());
+        $this->postUser('rh@test.fr', [
+            'email' => 'salarie1@test.fr',
+        ] + $this->validPayload());
 
         self::assertResponseStatusCodeSame(422);
     }
@@ -132,11 +143,16 @@ class UserAccountCreationTest extends WebTestCase
 
     public function testUnknownRoleReturns422(): void
     {
-        $this->postUser('rh@test.fr', ['roles' => ['ROLE_BOSS']] + $this->validPayload());
+        $this->postUser('rh@test.fr', [
+            'roles' => ['ROLE_BOSS'],
+        ] + $this->validPayload());
 
         self::assertResponseStatusCodeSame(422);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function validPayload(): array
     {
         return [
@@ -148,6 +164,9 @@ class UserAccountCreationTest extends WebTestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     */
     private function postUser(string $email, array $payload): void
     {
         $this->client->request('POST', self::URL, [], [], [
@@ -159,8 +178,10 @@ class UserAccountCreationTest extends WebTestCase
 
     private function createToken(string $email): string
     {
-        $user = static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $email]);
-        self::assertInstanceOf(User::class, $user, "Utilisateur $email absent : as-tu chargé les fixtures en env test ?");
+        $user = static::getContainer()->get(UserRepository::class)->findOneBy([
+            'email' => $email,
+        ]);
+        self::assertInstanceOf(User::class, $user, "Utilisateur {$email} absent : as-tu chargé les fixtures en env test ?");
 
         return static::getContainer()->get(JWTTokenManagerInterface::class)->create($user);
     }
@@ -175,6 +196,9 @@ class UserAccountCreationTest extends WebTestCase
         return static::getContainer()->get('doctrine')->getConnection();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function responseData(): array
     {
         return json_decode($this->client->getResponse()->getContent(), true);
