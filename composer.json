@@ -94,7 +94,7 @@
             "@auto-scripts"
         ],
         "app:code-quality": [
-            "./vendor/bin/ecs check",
+            "./vendor/bin/ecs check --fix",
             "php bin/console lint:yaml config --parse-tags",
             "php bin/console lint:twig templates",
             "php bin/console lint:container",
